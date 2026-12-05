@@ -38,7 +38,7 @@ identifiers:
 keywords:
   - "procedural boundary dynamics"
   - "polynomial escape dynamics"
-  - "zero-storage neural synthesis"
+  - "constant-storage neural synthesis"
   - "lean4 formal verification"
   - "on-chain ai oracle"
   - "werr"
