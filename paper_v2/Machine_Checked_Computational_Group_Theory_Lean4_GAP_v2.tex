@@ -1,0 +1,335 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+  \setsansfont{Latin Modern Sans}
+  \setmonofont{Latin Modern Mono}
+\fi
+
+\usepackage[margin=0.72in,top=0.78in,bottom=0.82in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!65!black,
+  citecolor=blue!65!black,
+  urlcolor=blue!65!black,
+  pdftitle={Machine-Checked Computational Group Theory in Lean 4: Operational Schreier-Sims Stabilizer Chains, BSGS Sifting, and Backtrack Ordered Partitions (v2)},
+  pdfauthor={Volkan Dagli, Zerrin Dagli, Daghan Dagli}
+}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={structure,def,abbrev,theorem,lemma,instance,namespace,end,where,by,if,then,else,fun,match,with,let,in,import,deriving,variable,Prop,Type},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]"
+}
+
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!45!black}\itshape,
+  backgroundcolor=\color{gray!7},
+  frame=single,
+  rulecolor=\color{gray!35},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  mathescape=true
+}
+
+\titleformat{\section}{\large\bfseries\sffamily}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\sffamily}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{gray!75!black}Machine-Checked Computational Group Theory in Lean 4 (v2.0.0)}
+\fancyhead[R]{\footnotesize\sffamily\color{gray!75!black}DOI: 10.5281/zenodo.23045503}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\begin{document}
+
+\twocolumn[
+\begin{@twocolumnfalse}
+\begin{center}
+  {\LARGE\bfseries\sffamily Machine-Checked Computational Group Theory in Lean 4:\\
+  Operational Schreier--Sims Stabilizer Chains, BSGS Sifting,\\
+  and Backtrack Ordered Partitions\par}
+  \vspace{10pt}
+  {\large\bfseries Volkan Dağlı$^{1,2,*}$,\quad Zerrin Dağlı$^{3,4}$,\quad Dağhan Dağlı$^{5}$\par}
+  \vspace{6pt}
+  {\small
+  $^1$Anadolu University, Eskişehir, Türkiye $\bullet$ $^2$ITouch Systems, Çukurova University Technopark, Adana, Türkiye\\
+  $^3$Mersin University, Mersin, Türkiye $\bullet$ $^4$Yusuf Kalkavan Anatolian High School, Ministry of National Education, Mersin, Türkiye\\
+  $^5$Toros Science High School, MEV (Toros University), Mersin, Türkiye\par}
+  \vspace{4pt}
+  {\small
+  $^{1,2}$ORCID: \href{https://orcid.org/0009-0000-1587-8703}{0009-0000-1587-8703} (\texttt{dblp: 117/8590}) $\cdot$
+  $^{3,4}$ORCID: \href{https://orcid.org/0000-0001-9490-6425}{0000-0001-9490-6425} $\cdot$
+  $^{5}$ORCID: \href{https://orcid.org/0009-0003-2492-8313}{0009-0003-2492-8313}\\
+  $^*$Corresponding author: Volkan Dağlı (\href{mailto:ask@answerr.me}{\texttt{ask@answerr.me}})\par}
+  \vspace{8pt}
+  {\footnotesize\sffamily\color{blue!60!black}
+  GAP-LEAN4-PORT (VERSION 2.0.0 / CODEBASE v0.2.0) $\bullet$ 100 VERIFIED THEOREMS (41 LIBRARY + 21 KERNEL + 38 ATLAS) $\bullet$ 0 \texttt{sorry} $\bullet$ LEAN v4.28.0 \& MATHLIB v4.28.0\par}
+\end{center}
+\vspace{4pt}
+\hrule
+\vspace{6pt}
+\noindent\textbf{Abstract.}
+We present the revised archival edition (v2.0.0) of \texttt{gap-lean4-port} (Phase 1--2, codebase release v0.2.0), a machine-checked formalization of operational discrete algebra and permutation group algorithms in Lean 4 (v4.28.0) and Mathlib (v4.28.0). While modern proof assistants contain rich abstract algebraic hierarchies, executable algorithms used daily in computer algebra systems, including Charles Sims' Schreier--Sims stabilizer chains, inverse transversal lookup tables, and partition-backtrack cell refinement, remain largely unformalized in dependent type theory. Here we formalize the operational core of six foundational GAP modules (\texttt{lib/stbc.gi}, \texttt{lib/partitio.gi}, \texttt{lib/zmodnze.gi}, \texttt{lib/zmodnz.gi}, \texttt{src/permutat.cc}, and the finite simple group Atlas), establishing 100 machine-checked theorems (41 across the four GAP library modules, 21 in the permutation kernel, and 38 in the Atlas module) with zero \texttt{sorry} placeholders and zero custom axioms beyond Lean 4's standard foundations (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Specifically, we verify: (1) stabilizer level structures (\texttt{StabLevel}, \texttt{StabChain}) and invariance of incremental Schreier transversal extension (\texttt{extendSchreierPoint\_invariant}); (2) single-level and full Schreier sifting (\texttt{siftOneLevel}, \texttt{siftFull}), proving pointwise base fixation (\texttt{siftFull\_fixes\_all\_basePoints}) and sound-and-complete BSGS membership testing (\texttt{membershipTestKnownBase\_iff\_mem}); (3) backtrack ordered partition refinement (\texttt{splitCellByPred}) with disjointness, membership exactness, and length conservation; (4) cyclotomic residue extensions (\texttt{ZmodnZepsObj}) with exact cardinality $n^m$ (\texttt{card\_eq}); (5) constructive Extended Euclidean B\'ezout inverses (\texttt{inverseOpExec}) over $\mathbb{Z}/n\mathbb{Z}$; and (6) array-backed permutation arithmetic (\texttt{GapPerm}) together with verified factorizations of all 26 sporadic simple groups. Compared to v1 (arXiv:2609.38492v1 / Zenodo 23045504), this v2 edition synchronizes every code listing, toolchain pin (Lean v4.28.0), theorem count (100 verified theorems across all six modules), citation, and provenance record directly against the live repository and links forward to Phase 3 (v0.3.0).
+
+\vspace{4pt}
+\noindent\textbf{Keywords:} Computational Group Theory, Lean 4, Mathlib, Schreier--Sims Algorithm, BSGS Sifting, Ordered Partitions, GAP System, Formal Verification, Interactive Theorem Proving.
+\vspace{6pt}
+\hrule
+\vspace{10pt}
+\end{@twocolumnfalse}
+]
+
+\section{Introduction}
+Computational Group Theory (CGT) is one of the oldest branches of symbolic computation. It began with Charles Sims' 1970 algorithms for permutation groups~\cite{sims1970} and matured over five decades inside the GAP (Groups, Algorithms, Programming) system~\cite{gap2024}. Working mathematicians trust GAP to compute group orders, centralizers, character tables, and automorphism groups across thousands of research papers. Yet the executable routines underneath those answers were written in C and GAP's untyped library language, where correctness rests on testing and expert review rather than machine-checked proof.
+
+On the other side of formal mathematics, interactive theorem provers such as Lean 4~\cite{demoura2021} and its unified library Mathlib~\cite{mathlib2020} have verified deep results in algebra, topology, and number theory. Still, a quiet gap separates abstract algebra from computational group theory. Mathlib knows what a subgroup or a quotient ring is, yet it does not provide the concrete operational structures that make permutation group algorithms fast in practice: explicit inverse transversal maps, recursive Schreier sifting, ordered partition cells, or finite-array permutation kernels.
+
+In this work, we present \texttt{gap-lean4-port} (Phase 1--2, codebase release v0.2.0; revised archival edition v2.0.0), an open-science formalization effort bridging GAP's executable algorithms and Lean 4's dependent type theory. Rather than proving abstract statements far removed from code, we mirror the exact data structures and invariants of GAP's library files (\texttt{lib/stbc.gi}, \texttt{lib/partitio.gi}, \texttt{lib/zmodnze.gi}, \texttt{lib/zmodnz.gi}) and permutation kernel (\texttt{src/permutat.cc}), alongside an arithmetic Atlas covering all 26 sporadic simple groups~\cite{conway1985}. Every theorem compiles cleanly under \texttt{lake build RequestProject} on Lean v4.28.0 and Mathlib v4.28.0 with zero \texttt{sorry} holes.
+
+\subsection{Summary of v2 Revisions}
+This v2.0.0 archival revision updates v1 (\texttt{arXiv:2609.38492v1}, Zenodo \texttt{10.5281/zenodo.23045504}) in five concrete ways to ensure strict one-to-one parity with the verified repository:
+\begin{enumerate}
+  \item \textbf{Exact code and toolchain parity:} All code listings match the verified Lean 4 source files verbatim (e.g., \texttt{ZModnZObj.val\_lt}, \texttt{StabLevel.invTransversal}, \texttt{ZmodnZepsObj.card\_eq}) under the exact repository toolchain \texttt{leanprover/lean4:v4.28.0} (replacing the earlier v4.34.1 typo in v1).
+  \item \textbf{Complete 6-module theorem audit (100 theorems):} While v1 summarized 35 headline theorems across four library modules, the complete audited codebase contains 100 kernel-checked theorems with zero \texttt{sorry}: 41 across the four GAP library modules (\texttt{Stbc} 17, \texttt{Zmodnz} 17, \texttt{Partitio} 6, \texttt{Zmodnze} 1), 21 in the array-backed permutation kernel (\texttt{Permutation.lean}), and 38 in the finite simple group Atlas (\texttt{Atlas.lean}).
+  \item \textbf{Verified bibliography:} Partition-backtrack refinement is cited directly to Jeffrey S.\ Leon's foundational 1991 paper~\cite{leon1991} alongside Seress~\cite{seress2003} and the ATLAS of Finite Groups~\cite{conway1985}.
+  \item \textbf{Continuity to Phase 3:} We document the verified bridge to the follow-on Phase 3 release (\texttt{v0.3.0}, 115 theorems/lemmas, Zenodo \texttt{10.5281/zenodo.24448459})~\cite{dagli2026phase3} covering explicit permutation group orders and orbit-stabilizer machinery.
+  \item \textbf{Editorial and reproducibility standards:} Standardized metadata (\texttt{WERR-STD-2026-REV4.1}), explicit \texttt{Limitations \& Scope}, \texttt{Data, Code \& Proof Availability}, \texttt{Declaration of Competing Interests}, and a \texttt{CRediT Author Statement} are included.
+\end{enumerate}
+
+\section{Architecture, Permutation Kernel, and Modular Rings}
+Porting untyped computer algebra routines into Lean 4 requires keeping data representations concrete enough for computation while preserving seamless links to Mathlib's algebraic typeclasses.
+
+\subsection{Array-Backed Permutations (\texttt{src/permutat.cc})}
+In \texttt{RequestProject/Gap/Permutation.lean}, we model GAP's internal permutation arrays via \texttt{GapPerm}:
+\begin{lstlisting}
+structure GapPerm where
+  images : List Nat
+  isPerm : List.Perm images (List.range images.length)
+\end{lstlisting}
+Points beyond \texttt{images.length} are fixed automatically, mirroring GAP's variable-degree representation. Across 21 verified theorems, we establish image bounds (\texttt{app\_lt\_deg}, \texttt{app\_lt}), injectivity (\texttt{app\_injective}), left/right inverse correctness (\texttt{app\_inv\_of\_lt}), and the homomorphism \texttt{toEquiv\_mul} mapping executable \texttt{GapPerm} composition onto Mathlib's \texttt{Equiv.Perm Nat}.
+
+\subsection{Modular Residue Rings (\texttt{lib/zmodnz.gi})}
+In \texttt{RequestProject/Gap/Library/Zmodnz.lean} (Task \texttt{GAP-0331}), canonical residues modulo $n$ ($n \ge 1$) are represented directly rather than through an opaque quotient:
+\begin{lstlisting}
+structure ZModnZObj (n : $\mathbb{N}$) [NeZero n] where
+  val : $\mathbb{N}$
+  val_lt : val < n
+  deriving DecidableEq
+\end{lstlisting}
+We construct an explicit bijection $\texttt{equivZMod} : \texttt{ZModnZObj}\;n \simeq \texttt{ZMod}\;n$ and transfer \texttt{CommRing} and (for prime $n$) \texttt{Field} instances. To support constructive inversion without classical choice, we define executable Extended Euclidean B\'ezout inverses using \texttt{Nat.gcdA}:
+\begin{lstlisting}
+def inverseOpExec (a : ZModnZObj n) : Option (ZModnZObj n) :=
+  if isUnitExec a then
+    some (ofNat (bezoutInvNat a.val n))
+  else
+    none
+\end{lstlisting}
+
+\begin{theorem}[Constructive Invertibility, \texttt{Zmodnz.lean}]
+For every $n \ge 1$ and $a \in \texttt{ZModnZObj}\;n$, the following hold with zero \texttt{sorry}:
+\begin{align}
+  \texttt{IsUnit}\;a &\iff \texttt{Nat.Coprime}\;a.\texttt{val}\;n \quad (\texttt{isUnit\_iff}), \\
+  \texttt{IsUnit}\;a &\iff \texttt{isUnitExec}\;a = \texttt{true} \quad (\texttt{isUnit\_iff\_isUnitExec}).
+\end{align}
+Moreover, whenever $\texttt{inverseOpExec}\;a = \texttt{some}\;b$, the theorem \texttt{inverseOpExec\_correct} guarantees $a \cdot b = 1$ in \texttt{ZModnZObj n}.
+\end{theorem}
+
+\section{Operational Stabilizer Chains and Schreier Sifting (\texttt{lib/stbc.gi})}
+Polynomial-time permutation group computation rests on the Schreier--Sims algorithm~\cite{sims1970,seress2003}. Let $G \le \mathrm{Sym}(\Omega)$ act on a finite domain $\Omega$, with base $B = [\beta_1, \dots, \beta_k]$. The stabilizer chain is
+\[
+  G = G^{(1)} \ge G^{(2)} \ge \cdots \ge G^{(k+1)} = \{1\}, \quad G^{(i)} = G_{\beta_1, \dots, \beta_{i-1}}.
+\]
+
+\subsection{Inverse Transversal Trees}
+Following GAP's \texttt{lib/stbc.gi} (Task \texttt{GAP-0299}), \texttt{RequestProject/Gap/Library/Stbc.lean} stores an explicit inverse transversal map \texttt{invTransversal} matching GAP's \texttt{InverseRepresentative(S, pnt)}:
+\begin{lstlisting}
+structure StabLevel ($\alpha$ : Type*) [DecidableEq $\alpha$] where
+  basePoint : $\alpha$
+  orbit : List $\alpha$
+  generators : List (Equiv.Perm $\alpha$)
+  invTransversal : $\alpha$ $\to$ Option (Equiv.Perm $\alpha$)
+
+abbrev StabChain ($\alpha$ : Type*) [DecidableEq $\alpha$] :=
+  List (StabLevel $\alpha$)
+\end{lstlisting}
+Correctness at each level is captured by \texttt{TransversalInvariant L}, requiring \texttt{L.invTransversal L.basePoint = some 1} and $u^{-1}(y) = \beta$ whenever \texttt{L.invTransversal y = some u\_inv}.
+
+\begin{theorem}[Incremental Extension Invariance, \texttt{Stbc.lean}]
+Let $L$ be a stabilizer level satisfying \texttt{TransversalInvariant L}, let $g \in \mathrm{Sym}(\alpha)$, and let $y \in \alpha$. Then the incremental orbit-transversal update \texttt{extendSchreierPoint L g y} preserves the transversal invariant (\texttt{extendSchreierPoint\_invariant}), subgroup closure (\texttt{extendSchreierPoint\_in\_subgroup}), and previously fixed base points (\texttt{extendSchreierPoint\_fixes\_point}).
+\end{theorem}
+
+\subsection{Schreier Sifting and BSGS Membership}
+To test whether $g \in \mathrm{Sym}(\alpha)$ lies in the subgroup $H$ represented by a stabilizer chain $S$, \texttt{siftOneLevel} looks up $u^{-1} = \texttt{invTransversal}(g(\beta_i))$ and replaces $g$ with $u^{-1} \cdot g$, which fixes $\beta_i$ (\texttt{siftOneLevel\_fixes\_basePoint}) while preserving coset membership (\texttt{siftOneLevel\_coset\_factorization}). Iterating down the chain yields \texttt{siftFull}.
+
+\begin{theorem}[Full Sifting and BSGS Completeness, \texttt{Stbc.lean}]
+Let $S$ be a stabilizer chain satisfying \texttt{StabChainInvariant S}, with subgroup closure \texttt{ChainInSubgroup S H} and base property \texttt{IsBaseFor S H}. If \texttt{siftFull S g = some r}, then:
+\begin{enumerate}
+  \item Every base point $b \in \texttt{baseStabChain S}$ satisfies $r(b) = b$ (\texttt{siftFull\_fixes\_all\_basePoints}).
+  \item Membership testing is both sound and complete (\texttt{membershipTestKnownBase\_iff\_mem}):
+  \[
+    \texttt{membershipTestKnownBase}\;S\;g = \texttt{true} \iff g \in H.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\section{Backtrack Ordered Partitions (\texttt{lib/partitio.gi})}
+Centralizer, normalizer, and set-stabilizer algorithms in GAP rely on Jeffrey S.\ Leon's partition-backtrack framework~\cite{leon1991}, implemented in \texttt{lib/partitio.gi} (Task \texttt{GAP-0332}). In \texttt{RequestProject/Gap/Library/Partitio.lean}, we formalize \texttt{OrderedPartition} with explicit non-emptiness (\texttt{cells\_nonempty}) and pairwise disjointness invariants, together with executable cell splitting:
+\begin{lstlisting}
+def splitCellByPred (c : List $\alpha$) (pred : $\alpha$ $\to$ Bool) :
+    List $\alpha$ $\times$ List $\alpha$ :=
+  (c.filter pred, c.filter (fun x => !pred x))
+\end{lstlisting}
+
+\begin{theorem}[Partition Refinement Invariants, \texttt{Partitio.lean}]
+For any cell $c : \texttt{List}\;\alpha$ and decidable predicate $P : \alpha \to \texttt{Bool}$, let $(c_1, c_2) = \texttt{splitCellByPred}\;c\;P$. Then:
+\begin{enumerate}
+  \item \textbf{Length Conservation:} $|c_1| + |c_2| = |c|$ (\texttt{splitCellByPred\_length\_sum}).
+  \item \textbf{Pairwise Disjointness:} \texttt{List.Disjoint}\;$c_1\;c_2$ (\texttt{splitCellByPred\_disjoint}).
+  \item \textbf{Membership Exactness:} $x \in c_1 \lor x \in c_2 \iff x \in c$ (\texttt{mem\_splitCellByPred\_iff}).
+\end{enumerate}
+In addition, \texttt{smallestPrimeDivisor\_prime\_and\_dvd} verifies GAP's \texttt{SmallestPrimeDivisor} helper used during cell-size filtering.
+\end{theorem}
+
+\section{Cyclotomic Residue Extensions and Finite Simple Group Atlas}
+
+\subsection{Cyclotomic Extensions over $\mathbb{Z}/n\mathbb{Z}$ (\texttt{lib/zmodnze.gi})}
+In \texttt{RequestProject/Gap/Library/Zmodnze.lean} (Task \texttt{GAP-0332}, mirroring Alexander Konovalov's \texttt{lib/zmodnze.gi}), we formalize elements of $\mathbb{Z}/n\mathbb{Z}[\varepsilon]/(\varepsilon^m - 1)$ as modular coefficient vectors:
+\begin{lstlisting}
+@[ext]
+structure ZmodnZepsObj (n m : $\mathbb{N}$) [NeZero n] [NeZero m] where
+  coeffs : Fin m $\to$ GAP.ZModnZObj n
+  deriving DecidableEq
+\end{lstlisting}
+Together with additive group structure (\texttt{AddCommGroup}) and convolution multiplication (\texttt{mulOp}), we verify GAP's exact size formula:
+\begin{theorem}[Exact Ring Cardinality, \texttt{Zmodnze.lean}]
+For all $n, m \ge 1$, the theorem \texttt{ZmodnZepsObj.card\_eq} establishes
+\[
+  \texttt{Fintype.card}\;(\texttt{ZmodnZepsObj}\;n\;m) = n^m.
+\]
+\end{theorem}
+
+\subsection{Finite Simple Group Atlas (\texttt{Gap/Atlas.lean})}
+To ground downstream classification work, \texttt{RequestProject/Gap/Atlas.lean} proves 38 machine-checked theorems covering order formulas for classical and exceptional families, small exceptional isomorphisms (\texttt{iso\_A5}, \texttt{iso\_A6}, \texttt{iso\_PSL27}, \texttt{iso\_A8}, \texttt{iso\_B2C2}), simplicity of $A_5$ and prime cyclic groups (\texttt{A5\_isSimpleGroup}, \texttt{cyclic\_isSimpleGroup}), and verified prime factorizations of all 26 sporadic simple groups from $M_{11}$ through the Monster $M$ (\texttt{M11\_factorization} through \texttt{M\_factorization} and \texttt{monster\_largest})~\cite{conway1985}.
+
+\section{Axiomatic Audit and Ecosystem Continuity}
+All six active modules compile deterministically under \texttt{lake build RequestProject} on Lean v4.28.0 and Mathlib v4.28.0. Table~\ref{tab:audit} reports the exact theorem count extracted directly from the repository source files.
+
+\begin{table}[t]
+\centering
+\caption{Exact theorem audit across all six verified modules of \texttt{pCwOrM/gap-lean4-port} (Lean v4.28.0, Mathlib v4.28.0).}
+\label{tab:audit}
+\scriptsize
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Lean 4 Module} & \textbf{GAP Scope} & \textbf{Thms} & \textbf{\texttt{sorry}} \\
+\midrule
+\texttt{Gap/Library/Stbc.lean} & \texttt{lib/stbc.gi} (\texttt{GAP-0299}) & 17 & 0 \\
+\texttt{Gap/Library/Zmodnz.lean} & \texttt{lib/zmodnz.gi} (\texttt{GAP-0331}) & 17 & 0 \\
+\texttt{Gap/Library/Partitio.lean} & \texttt{lib/partitio.gi} (\texttt{GAP-0332}) & 6 & 0 \\
+\texttt{Gap/Library/Zmodnze.lean} & \texttt{lib/zmodnze.gi} (\texttt{GAP-0332}) & 1 & 0 \\
+\midrule
+\textit{Library Core Subtotal} & \textit{4 GAP Library Files} & \textit{41} & \textit{0} \\
+\texttt{Gap/Permutation.lean} & \texttt{src/permutat.cc} & 21 & 0 \\
+\texttt{Gap/Atlas.lean} & Finite Simple Group Atlas & 38 & 0 \\
+\midrule
+\textbf{Total Verified Corpus} & \textbf{6 Active Modules (8 Files)} & \textbf{100} & \textbf{0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The dedicated rollup file \texttt{RequestProject/Verify.lean} executes \texttt{\#print axioms} across thirteen representative core theorems from all operational modules (\texttt{app\_mul}, \texttt{toEquiv\_mul}, \texttt{isUnit\_iff}, \texttt{inverseOpExec\_correct}, \texttt{splitCellByPred\_disjoint}, \texttt{mem\_splitCellByPred\_iff}, \texttt{splitCellByPred\_length\_sum}, \texttt{card\_eq}, \texttt{siftOneLevel\_fixes\_basePoint}, \texttt{siftFull\_fixes\_all\_basePoints}, \texttt{membershipTestKnownBase\_sound}, \texttt{membershipTestKnownBase\_iff\_mem}, \texttt{extendSchreierPoint\_invariant}), confirming dependence solely on Lean 4's three standard foundations: \texttt{[propext, Classical.choice, Quot.sound]}.
+
+Following Phase 1--2, the verified stabilizer chain and permutation abstractions were extended in Phase 3 (v0.3.0)~\cite{dagli2026phase3} with 115 additional theorems/lemmas covering permutation group orders and orbit-stabilizer machinery (\texttt{lib/grpperm.gi}, \texttt{lib/oprtperm.gi}).
+
+\section{Limitations and Scope}
+This work formalizes the core operational invariants of stabilizer chains, Schreier sifting, ordered partition refinement, modular B\'ezout inversion, cyclotomic residue cardinality, and finite-array permutations, rather than the entire GAP kernel or its C memory manager. In particular:
+\begin{itemize}
+  \item \texttt{Stbc.lean} certifies sifting, base fixation, and BSGS membership assuming a valid chain invariant; randomized Schreier--Sims verification (\texttt{StabChainOp} heuristics) and asymptotic complexity bounds are outside Phase 1--2 scope (partially addressed in Phase 3~\cite{dagli2026phase3}).
+  \item \texttt{Partitio.lean} certifies the core cell-splitting refinement step and partition invariants; full backtrack search tree pruning strategies (R-base selection and $\mathcal{P}$-refiners from~\cite{leon1991}) remain future work.
+  \item \texttt{Zmodnze.lean} proves the additive group structure, convolution multiplication, and exact cardinality $n^m$, leaving full associative ring laws for \texttt{mulOp} to subsequent releases.
+\end{itemize}
+We share these boundaries plainly so researchers and engineers can reuse each verified lemma with exact awareness of its hypotheses.
+
+\section{Data, Code, and Proof Availability}
+All Lean 4 source files, CI workflows, and task manifests are publicly archived under open-source licensing:
+\begin{itemize}
+  \item \textbf{GitHub Repository:} \url{https://github.com/pCwOrM/gap-lean4-port}
+  \item \textbf{CERN Zenodo Concept DOI (Always Latest):} \href{https://doi.org/10.5281/zenodo.23045503}{\texttt{10.5281/zenodo.23045503}} (v1: \texttt{10.5281/zenodo.23045504})
+  \item \textbf{arXiv Preprint:} \href{https://arxiv.org/abs/2609.38492}{\texttt{arXiv:2609.38492}}
+  \item \textbf{Community Discussions:} GAP Discussions \href{https://github.com/gap-system/gap/discussions/6613}{\#6613} and \href{https://github.com/gap-system/gap/discussions/6624}{\#6624}
+  \item \textbf{Deterministic Reproduction:} \texttt{git clone https://github.com/pCwOrM/gap-lean4-port.git \&\& cd gap-lean4-port \&\& lake build RequestProject}
+\end{itemize}
+
+\section*{Declaration of Competing Interests}
+Volkan Dağlı is affiliated with ITouch Systems (Çukurova University Technopark, Adana, Türkiye) and is an inventor on Turkish patent applications \texttt{TR 2026/016285} and \texttt{TR 2026/016633} in procedural neural synthesis; those applications do not restrict open-source use of the GAP-to-Lean 4 group-theory formalization presented here. Zerrin Dağlı serves as an independent academic advisor and declares no competing financial interests. Dağhan Dağlı declares no competing financial interests.
+
+\section*{CRediT Author Statement}
+\textbf{Volkan Dağlı:} Conceptualization, Methodology, Formal Analysis, Software (Lean 4), Validation, Writing (Original Draft, Review \& Editing).
+\textbf{Zerrin Dağlı:} Validation, Formal Review, Terminology Standardization, Supervision, Writing (Review \& Editing).
+\textbf{Dağhan Dağlı:} Software Verification, Testing, Reproducibility Audit, Writing (Review \& Editing).
+
+\section*{Acknowledgments}
+We warmly thank the GAP Group, the Mathlib community, and the contributors to GAP Discussions \#6613 and \#6624 for decades of open computational algebra and constructive feedback. We dedicate this open-science effort to verifiable, reproducible mathematics shared freely with everyone.
+
+\begin{thebibliography}{9}
+
+\bibitem{sims1970}
+C.~C. Sims, ``Computational methods in the study of permutation groups,'' in \textit{Computational Problems in Abstract Algebra}, J.~Leech, Ed., Oxford: Pergamon Press, pp.~169--183, 1970.
+
+\bibitem{gap2024}
+The GAP Group, ``GAP: Groups, Algorithms, and Programming, Version 4.13.1,'' \url{https://www.gap-system.org}, 2024.
+
+\bibitem{demoura2021}
+L.~de Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \textit{Automated Deduction (CADE 28)}, LNCS vol.~12699, Springer, pp.~625--635, 2021. DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{mathlib2020}
+The mathlib Community, ``The Lean mathematical library,'' in \textit{Proc.\ 9th ACM SIGPLAN Int.\ Conf.\ on Certified Programs and Proofs (CPP '20)}, ACM, pp.~367--381, 2020. DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}.
+
+\bibitem{seress2003}
+\'A.~Seress, \textit{Permutation Group Algorithms}, Cambridge Tracts in Mathematics, vol.~152, Cambridge University Press, 2003. DOI: \href{https://doi.org/10.1017/CBO9780511546549}{10.1017/CBO9780511546549}.
+
+\bibitem{leon1991}
+J.~S. Leon, ``Permutation group algorithms based on partitions, I: Theory and algorithms,'' \textit{Journal of Symbolic Computation}, vol.~12, nos.~4--5, pp.~533--583, 1991. DOI: \href{https://doi.org/10.1016/S0747-7171(08)80103-4}{10.1016/S0747-7171(08)80103-4}.
+
+\bibitem{conway1985}
+J.~H. Conway, R.~T. Curtis, S.~P. Norton, R.~A. Parker, and R.~A. Wilson, \textit{ATLAS of Finite Groups}, Oxford: Clarendon Press, 1985.
+
+\bibitem{dagli2026phase3}
+V.~Dağlı, Z.~Dağlı, and D.~Dağlı, ``Formal Lean 4 Models and Proofs of Permutation Group Orders and Orbit-Stabilizer Algorithms for GAP (Phase 3, Release v0.3.0),'' CERN Zenodo, 2026. DOI: \href{https://doi.org/10.5281/zenodo.24448459}{10.5281/zenodo.24448459}.
+
+\end{thebibliography}
+
+\end{document}
