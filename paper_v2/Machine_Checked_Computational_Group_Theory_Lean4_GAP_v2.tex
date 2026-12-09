@@ -1,10 +1,16 @@
-\documentclass[10pt,twocolumn]{article}
+\documentclass[10pt]{article}
 
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
   \usepackage{lmodern}
+  \DeclareUnicodeCharacter{011E}{\u{G}}
+  \DeclareUnicodeCharacter{011F}{\u{g}}
+  \DeclareUnicodeCharacter{0130}{\.{I}}
+  \DeclareUnicodeCharacter{0131}{\i}
+  \DeclareUnicodeCharacter{015E}{\c{S}}
+  \DeclareUnicodeCharacter{015F}{\c{s}}
 \else
   \usepackage{fontspec}
   \setmainfont{Latin Modern Roman}
@@ -12,15 +18,20 @@
   \setmonofont{Latin Modern Mono}
 \fi
 
-\usepackage[margin=0.72in,top=0.78in,bottom=0.82in]{geometry}
+\usepackage[margin=0.85in,top=0.88in,bottom=0.9in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{graphicx}
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{titlesec}
 \usepackage{fancyhdr}
+\emergencystretch=2.5em
+\sloppy
+\let\oldunderscore\_
+\renewcommand{\_}{\oldunderscore\allowbreak}
 
 \hypersetup{
   colorlinks=true,
@@ -65,7 +76,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\sffamily\color{gray!75!black}Machine-Checked Computational Group Theory in Lean 4 (v2.0.0)}
+\fancyhead[L]{\footnotesize\sffamily\color{gray!75!black}Machine-Checked Computational Group Theory in Lean 4 (v2.0.1)}
 \fancyhead[R]{\footnotesize\sffamily\color{gray!75!black}DOI: 10.5281/zenodo.23045503}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -75,8 +86,6 @@
 
 \begin{document}
 
-\twocolumn[
-\begin{@twocolumnfalse}
 \begin{center}
   {\LARGE\bfseries\sffamily Machine-Checked Computational Group Theory in Lean 4:\\
   Operational Schreier--Sims Stabilizer Chains, BSGS Sifting,\\
@@ -96,31 +105,29 @@
   $^*$Corresponding author: Volkan Dağlı (\href{mailto:ask@answerr.me}{\texttt{ask@answerr.me}})\par}
   \vspace{8pt}
   {\footnotesize\sffamily\color{blue!60!black}
-  GAP-LEAN4-PORT (VERSION 2.0.0 / CODEBASE v0.2.0) $\bullet$ 100 VERIFIED THEOREMS (41 LIBRARY + 21 KERNEL + 38 ATLAS) $\bullet$ 0 \texttt{sorry} $\bullet$ LEAN v4.28.0 \& MATHLIB v4.28.0\par}
+  GAP-LEAN4-PORT (VERSION 2.0.1 / CODEBASE v0.2.0) $\bullet$ 100 VERIFIED THEOREMS (41 LIBRARY + 21 KERNEL + 38 ATLAS) $\bullet$ 0 \texttt{sorry} $\bullet$ LEAN v4.28.0 \& MATHLIB v4.28.0\par}
 \end{center}
 \vspace{4pt}
 \hrule
 \vspace{6pt}
 \noindent\textbf{Abstract.}
-We present the revised archival edition (v2.0.0) of \texttt{gap-lean4-port} (Phase 1--2, codebase release v0.2.0), a machine-checked formalization of operational discrete algebra and permutation group algorithms in Lean 4 (v4.28.0) and Mathlib (v4.28.0). While modern proof assistants contain rich abstract algebraic hierarchies, executable algorithms used daily in computer algebra systems, including Charles Sims' Schreier--Sims stabilizer chains, inverse transversal lookup tables, and partition-backtrack cell refinement, remain largely unformalized in dependent type theory. Here we formalize the operational core of six foundational GAP modules (\texttt{lib/stbc.gi}, \texttt{lib/partitio.gi}, \texttt{lib/zmodnze.gi}, \texttt{lib/zmodnz.gi}, \texttt{src/permutat.cc}, and the finite simple group Atlas), establishing 100 machine-checked theorems (41 across the four GAP library modules, 21 in the permutation kernel, and 38 in the Atlas module) with zero \texttt{sorry} placeholders and zero custom axioms beyond Lean 4's standard foundations (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Specifically, we verify: (1) stabilizer level structures (\texttt{StabLevel}, \texttt{StabChain}) and invariance of incremental Schreier transversal extension (\texttt{extendSchreierPoint\_invariant}); (2) single-level and full Schreier sifting (\texttt{siftOneLevel}, \texttt{siftFull}), proving pointwise base fixation (\texttt{siftFull\_fixes\_all\_basePoints}) and sound-and-complete BSGS membership testing (\texttt{membershipTestKnownBase\_iff\_mem}); (3) backtrack ordered partition refinement (\texttt{splitCellByPred}) with disjointness, membership exactness, and length conservation; (4) cyclotomic residue extensions (\texttt{ZmodnZepsObj}) with exact cardinality $n^m$ (\texttt{card\_eq}); (5) constructive Extended Euclidean B\'ezout inverses (\texttt{inverseOpExec}) over $\mathbb{Z}/n\mathbb{Z}$; and (6) array-backed permutation arithmetic (\texttt{GapPerm}) together with verified factorizations of all 26 sporadic simple groups. Compared to v1 (arXiv:2609.38492v1 / Zenodo 23045504), this v2 edition synchronizes every code listing, toolchain pin (Lean v4.28.0), theorem count (100 verified theorems across all six modules), citation, and provenance record directly against the live repository and links forward to Phase 3 (v0.3.0).
+We present the revised archival edition (v2.0.1) of \texttt{gap-lean4-port} (Phase 1--2, codebase release v0.2.0), a machine-checked formalization of operational discrete algebra and permutation group algorithms in Lean 4 (v4.28.0) and Mathlib (v4.28.0). While modern proof assistants contain rich abstract algebraic hierarchies, executable algorithms used daily in computer algebra systems, including Charles Sims' Schreier--Sims stabilizer chains, inverse transversal lookup tables, and partition-backtrack cell refinement, remain largely unformalized in dependent type theory. Here we formalize the operational core of six foundational GAP modules (\texttt{lib/stbc.gi}, \texttt{lib/partitio.gi}, \texttt{lib/zmodnze.gi}, \texttt{lib/zmodnz.gi}, \texttt{src/permutat.cc}, and the finite simple group Atlas), establishing 100 machine-checked theorems (41 across the four GAP library modules, 21 in the permutation kernel, and 38 in the Atlas module) with zero \texttt{sorry} placeholders and zero custom axioms beyond Lean 4's standard foundations (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Specifically, we verify: (1) stabilizer level structures (\texttt{StabLevel}, \texttt{StabChain}) and invariance of incremental Schreier transversal extension (\texttt{extendSchreierPoint\_invariant}); (2) single-level and full Schreier sifting (\texttt{siftOneLevel}, \texttt{siftFull}), proving pointwise base fixation (\texttt{siftFull\_fixes\_all\_basePoints}) and sound-and-complete BSGS membership testing (\texttt{membershipTestKnownBase\_iff\_mem}); (3) backtrack ordered partition refinement (\texttt{splitCellByPred}) with disjointness, membership exactness, and length conservation; (4) cyclotomic residue extensions (\texttt{ZmodnZepsObj}) with exact cardinality $n^m$ (\texttt{card\_eq}); (5) constructive Extended Euclidean B\'ezout inverses (\texttt{inverseOpExec}) over $\mathbb{Z}/n\mathbb{Z}$; and (6) array-backed permutation arithmetic (\texttt{GapPerm}) together with verified factorizations of all 26 sporadic simple groups. Compared to v1 (arXiv:2609.38492v1 / Zenodo 23045504), this v2 edition synchronizes every code listing, toolchain pin (Lean v4.28.0), theorem count (100 verified theorems across all six modules), citation, and provenance record directly against the live repository and links forward to Phase 3 (v0.3.0).
 
 \vspace{4pt}
 \noindent\textbf{Keywords:} Computational Group Theory, Lean 4, Mathlib, Schreier--Sims Algorithm, BSGS Sifting, Ordered Partitions, GAP System, Formal Verification, Interactive Theorem Proving.
 \vspace{6pt}
 \hrule
 \vspace{10pt}
-\end{@twocolumnfalse}
-]
 
 \section{Introduction}
 Computational Group Theory (CGT) is one of the oldest branches of symbolic computation. It began with Charles Sims' 1970 algorithms for permutation groups~\cite{sims1970} and matured over five decades inside the GAP (Groups, Algorithms, Programming) system~\cite{gap2024}. Working mathematicians trust GAP to compute group orders, centralizers, character tables, and automorphism groups across thousands of research papers. Yet the executable routines underneath those answers were written in C and GAP's untyped library language, where correctness rests on testing and expert review rather than machine-checked proof.
 
 On the other side of formal mathematics, interactive theorem provers such as Lean 4~\cite{demoura2021} and its unified library Mathlib~\cite{mathlib2020} have verified deep results in algebra, topology, and number theory. Still, a quiet gap separates abstract algebra from computational group theory. Mathlib knows what a subgroup or a quotient ring is, yet it does not provide the concrete operational structures that make permutation group algorithms fast in practice: explicit inverse transversal maps, recursive Schreier sifting, ordered partition cells, or finite-array permutation kernels.
 
-In this work, we present \texttt{gap-lean4-port} (Phase 1--2, codebase release v0.2.0; revised archival edition v2.0.0), an open-science formalization effort bridging GAP's executable algorithms and Lean 4's dependent type theory. Rather than proving abstract statements far removed from code, we mirror the exact data structures and invariants of GAP's library files (\texttt{lib/stbc.gi}, \texttt{lib/partitio.gi}, \texttt{lib/zmodnze.gi}, \texttt{lib/zmodnz.gi}) and permutation kernel (\texttt{src/permutat.cc}), alongside an arithmetic Atlas covering all 26 sporadic simple groups~\cite{conway1985}. Every theorem compiles cleanly under \texttt{lake build RequestProject} on Lean v4.28.0 and Mathlib v4.28.0 with zero \texttt{sorry} holes.
+In this work, we present \texttt{gap-lean4-port} (Phase 1--2, codebase release v0.2.0; revised archival edition v2.0.1), an open-science formalization effort bridging GAP's executable algorithms and Lean 4's dependent type theory. Rather than proving abstract statements far removed from code, we mirror the exact data structures and invariants of GAP's library files (\texttt{lib/stbc.gi}, \texttt{lib/partitio.gi}, \texttt{lib/zmodnze.gi}, \texttt{lib/zmodnz.gi}) and permutation kernel (\texttt{src/permutat.cc}), alongside an arithmetic Atlas covering all 26 sporadic simple groups~\cite{conway1985}. Every theorem compiles cleanly under \texttt{lake build RequestProject} on Lean v4.28.0 and Mathlib v4.28.0 with zero \texttt{sorry} holes.
 
 \subsection{Summary of v2 Revisions}
-This v2.0.0 archival revision updates v1 (\texttt{arXiv:2609.38492v1}, Zenodo \texttt{10.5281/zenodo.23045504}) in five concrete ways to ensure strict one-to-one parity with the verified repository:
+This v2.0.1 archival revision updates v1 (\texttt{arXiv:2609.38492v1}, Zenodo \texttt{10.5281/zenodo.23045504}) in five concrete ways to ensure strict one-to-one parity with the verified repository:
 \begin{enumerate}
   \item \textbf{Exact code and toolchain parity:} All code listings match the verified Lean 4 source files verbatim (e.g., \texttt{ZModnZObj.val\_lt}, \texttt{StabLevel.invTransversal}, \texttt{ZmodnZepsObj.card\_eq}) under the exact repository toolchain \texttt{leanprover/lean4:v4.28.0} (replacing the earlier v4.34.1 typo in v1).
   \item \textbf{Complete 6-module theorem audit (100 theorems):} While v1 summarized 35 headline theorems across four library modules, the complete audited codebase contains 100 kernel-checked theorems with zero \texttt{sorry}: 41 across the four GAP library modules (\texttt{Stbc} 17, \texttt{Zmodnz} 17, \texttt{Partitio} 6, \texttt{Zmodnze} 1), 21 in the array-backed permutation kernel (\texttt{Permutation.lean}), and 38 in the finite simple group Atlas (\texttt{Atlas.lean}).
@@ -251,26 +258,28 @@ All six active modules compile deterministically under \texttt{lake build Reques
 \centering
 \caption{Exact theorem audit across all six verified modules of \texttt{pCwOrM/gap-lean4-port} (Lean v4.28.0, Mathlib v4.28.0).}
 \label{tab:audit}
-\scriptsize
+\footnotesize
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llcc@{}}
 \toprule
-\textbf{Lean 4 Module} & \textbf{GAP Scope} & \textbf{Thms} & \textbf{\texttt{sorry}} \\
+\textbf{Lean 4 Module} & \textbf{GAP Scope / Task ID} & \textbf{Verified Theorems} & \textbf{\texttt{sorry} Count} \\
 \midrule
-\texttt{Gap/Library/Stbc.lean} & \texttt{lib/stbc.gi} (\texttt{GAP-0299}) & 17 & 0 \\
-\texttt{Gap/Library/Zmodnz.lean} & \texttt{lib/zmodnz.gi} (\texttt{GAP-0331}) & 17 & 0 \\
-\texttt{Gap/Library/Partitio.lean} & \texttt{lib/partitio.gi} (\texttt{GAP-0332}) & 6 & 0 \\
-\texttt{Gap/Library/Zmodnze.lean} & \texttt{lib/zmodnze.gi} (\texttt{GAP-0332}) & 1 & 0 \\
+\texttt{RequestProject/Gap/Library/Stbc.lean} & \texttt{lib/stbc.gi} (\texttt{GAP-0299}) & 17 & 0 \\
+\texttt{RequestProject/Gap/Library/Zmodnz.lean} & \texttt{lib/zmodnz.gi} (\texttt{GAP-0331}) & 17 & 0 \\
+\texttt{RequestProject/Gap/Library/Partitio.lean} & \texttt{lib/partitio.gi} (\texttt{GAP-0332}) & 6 & 0 \\
+\texttt{RequestProject/Gap/Library/Zmodnze.lean} & \texttt{lib/zmodnze.gi} (\texttt{GAP-0332}) & 1 & 0 \\
 \midrule
 \textit{Library Core Subtotal} & \textit{4 GAP Library Files} & \textit{41} & \textit{0} \\
-\texttt{Gap/Permutation.lean} & \texttt{src/permutat.cc} & 21 & 0 \\
-\texttt{Gap/Atlas.lean} & Finite Simple Group Atlas & 38 & 0 \\
+\texttt{RequestProject/Gap/Permutation.lean} & \texttt{src/permutat.cc} (Permutation Kernel) & 21 & 0 \\
+\texttt{RequestProject/Gap/Atlas.lean} & Finite Simple Group Atlas (26 Sporadic Groups) & 38 & 0 \\
 \midrule
 \textbf{Total Verified Corpus} & \textbf{6 Active Modules (8 Files)} & \textbf{100} & \textbf{0} \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
-The dedicated rollup file \texttt{RequestProject/Verify.lean} executes \texttt{\#print axioms} across thirteen representative core theorems from all operational modules (\texttt{app\_mul}, \texttt{toEquiv\_mul}, \texttt{isUnit\_iff}, \texttt{inverseOpExec\_correct}, \texttt{splitCellByPred\_disjoint}, \texttt{mem\_splitCellByPred\_iff}, \texttt{splitCellByPred\_length\_sum}, \texttt{card\_eq}, \texttt{siftOneLevel\_fixes\_basePoint}, \texttt{siftFull\_fixes\_all\_basePoints}, \texttt{membershipTestKnownBase\_sound}, \texttt{membershipTestKnownBase\_iff\_mem}, \texttt{extendSchreierPoint\_invariant}), confirming dependence solely on Lean 4's three standard foundations: \texttt{[propext, Classical.choice, Quot.sound]}.
+The dedicated rollup file \texttt{Verify.lean} (in \texttt{RequestProject/}) executes \texttt{\#print axioms} across thirteen representative core theorems from all operational modules (\texttt{app\_mul}, \texttt{toEquiv\_mul}, \texttt{isUnit\_iff}, \texttt{inverseOpExec\_correct}, \texttt{splitCellByPred\_disjoint}, \texttt{mem\_splitCellByPred\_iff}, \texttt{splitCellByPred\_length\_sum}, \texttt{card\_eq}, \texttt{siftOneLevel\_fixes\_basePoint}, \texttt{siftFull\_fixes\_all\_basePoints}, \texttt{membershipTestKnownBase\_sound}, \texttt{membershipTestKnownBase\_iff\_mem}, \texttt{extendSchreierPoint\_invariant}), confirming dependence solely on Lean 4's three standard foundations: \texttt{[propext, Classical.choice, Quot.sound]}.
 
 Following Phase 1--2, the verified stabilizer chain and permutation abstractions were extended in Phase 3 (v0.3.0)~\cite{dagli2026phase3} with 115 additional theorems/lemmas covering permutation group orders and orbit-stabilizer machinery (\texttt{lib/grpperm.gi}, \texttt{lib/oprtperm.gi}).
 
@@ -287,10 +296,14 @@ We share these boundaries plainly so researchers and engineers can reuse each ve
 All Lean 4 source files, CI workflows, and task manifests are publicly archived under open-source licensing:
 \begin{itemize}
   \item \textbf{GitHub Repository:} \url{https://github.com/pCwOrM/gap-lean4-port}
-  \item \textbf{CERN Zenodo Concept DOI (Always Latest):} \href{https://doi.org/10.5281/zenodo.23045503}{\texttt{10.5281/zenodo.23045503}} (v1: \texttt{10.5281/zenodo.23045504})
+  \item \textbf{CERN Zenodo Concept DOI (Always Latest):} \href{https://doi.org/10.5281/zenodo.23045503}{\texttt{10.5281/zenodo.23045503}} (v2.0.0: \href{https://doi.org/10.5281/zenodo.25019442}{\texttt{10.5281/zenodo.25019442}}; v1: \texttt{10.5281/zenodo.23045504})
   \item \textbf{arXiv Preprint:} \href{https://arxiv.org/abs/2609.38492}{\texttt{arXiv:2609.38492}}
   \item \textbf{Community Discussions:} GAP Discussions \href{https://github.com/gap-system/gap/discussions/6613}{\#6613} and \href{https://github.com/gap-system/gap/discussions/6624}{\#6624}
-  \item \textbf{Deterministic Reproduction:} \texttt{git clone https://github.com/pCwOrM/gap-lean4-port.git \&\& cd gap-lean4-port \&\& lake build RequestProject}
+  \item \textbf{Deterministic Reproduction:}
+  \begin{lstlisting}[language={}]
+git clone https://github.com/pCwOrM/gap-lean4-port.git
+cd gap-lean4-port && lake build RequestProject
+  \end{lstlisting}
 \end{itemize}
 
 \section*{Declaration of Competing Interests}
