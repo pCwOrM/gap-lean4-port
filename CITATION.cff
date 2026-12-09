@@ -18,17 +18,17 @@ authors:
     affiliation: "Toros University"
 repository-code: "https://github.com/pCwOrM/gap-lean4-port"
 url: "https://werr.io"
-doi: "10.5281/zenodo.23092708"
-version: "2.0.0"
-date-released: "2026-10-25"
+doi: "10.5281/zenodo.25019442"
+version: "2.0.1"
+date-released: "2026-12-09"
 license: "LicenseRef-BSL-1.1"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.23092708"
+    value: "10.5281/zenodo.23045503"
     description: "CERN Zenodo Concept DOI (Always resolves to the latest version)"
   - type: doi
-    value: "10.5281/zenodo.23156544"
-    description: "CERN Zenodo Version-Pinned DOI"
+    value: "10.5281/zenodo.25019442"
+    description: "CERN Zenodo Version 2.0.1 DOI"
   - type: other
     value: "TR 2026/016285"
     description: "TÜRKPATENT National Priority Application (Procedural Weight & On-Chain Decision Synthesis)"
